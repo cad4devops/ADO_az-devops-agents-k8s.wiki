@@ -142,4 +142,10 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/f357889a-b7ce-4f38-80be-33ae67f2f8ac" />
 <img alt="image" src="https://github.com/user-attachments/assets/5191bdc3-42e3-457d-a212-3a56d39d415f" />
 
+### Monitor pipeline Execution
+
+1. ensure it works
+<img alt="image" src="https://github.com/user-attachments/assets/cc2283cb-7486-43f9-a171-a130b5656ee8" />
+
+
 
