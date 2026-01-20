@@ -174,6 +174,8 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/71d30a01-2292-4c34-9f85-8797bd5aecb7" />
 1. 4 key pipelines
 <img alt="image" src="https://github.com/user-attachments/assets/3b622165-ca9b-4df3-a886-4e57ad5953c5" />
+<img alt="image" src="https://github.com/user-attachments/assets/d0c934ef-617f-485c-b1d9-fd53d17d5acf" />
+
 
 
 
