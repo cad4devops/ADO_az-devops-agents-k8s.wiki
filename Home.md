@@ -11,6 +11,7 @@
 
 ## Otherwise use BuildInPipeline switch
 
+<img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
 
 ## Run bootstrap script
 
