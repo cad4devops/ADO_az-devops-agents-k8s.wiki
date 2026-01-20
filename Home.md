@@ -24,6 +24,7 @@
 # Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
 .\bootstrap-and-build.ps1 `
   -InstanceNumber 002 `
+  -Location canadacentral `
   -ADOCollectionName <org> `
   -AzureDevOpsProject <project> `
   -AzureDevOpsRepo <repo> `
@@ -37,6 +38,7 @@ For instance:
 # Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
 .\bootstrap-and-build.ps1 `
   -InstanceNumber 002 `
+  -Location canadacentral `
   -ADOCollectionName MngEnvMCAP675646 `
   -AzureDevOpsProject AKS_agents_002 `
   -AzureDevOpsRepo AKS_agents_002 `
