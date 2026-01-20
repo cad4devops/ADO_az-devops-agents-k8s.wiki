@@ -54,5 +54,10 @@ For instance:
 1. Example output
 <img alt="image" src="https://github.com/user-attachments/assets/47b8f996-813b-452c-8f9c-7671c4f50133" />
 
+### AKS and Container Registry
+
+1. get created first
+<img alt="image" src="https://github.com/user-attachments/assets/752f07e0-006b-4599-9264-6b2e2048ec98" />
+
 
 
