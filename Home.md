@@ -5,6 +5,13 @@
 1. use url ```https://github.com/cad4devops/ADO_az-devops-agents-k8s.git```
 <img alt="image" src="https://github.com/user-attachments/assets/00ba127d-b6c6-405f-ab03-89646b895e0a" />
 
+## If running locally, ensure Docker is running
+
+<img alt="image" src="https://github.com/user-attachments/assets/5a395e6e-0bae-4382-9b36-9ea3899336a5" />
+
+## Otherwise use BuildInPipeline switch
+
+
 ## Run bootstrap script
 
 1. clone locally
