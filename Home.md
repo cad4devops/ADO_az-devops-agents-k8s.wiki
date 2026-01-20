@@ -131,6 +131,7 @@ with tags:
 1. do push
 <img alt="image" src="https://github.com/user-attachments/assets/11405954-5fc9-4880-bf85-2ea7af28e21a" />
 
+### Create Service Connection if CreateWifServiceConnection switch was not used
 
 ### Run Helm Pipeline
 
