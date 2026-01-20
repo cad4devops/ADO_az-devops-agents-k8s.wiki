@@ -9,6 +9,14 @@
 
 <img alt="image" src="https://github.com/user-attachments/assets/5a395e6e-0bae-4382-9b36-9ea3899336a5" />
 
+Good idea to pre-pull windows images
+
+```PowerShell
+docker pull mcr.microsoft.com/windows/servercore:ltsc2025
+docker pull mcr.microsoft.com/windows/servercore:ltsc2022
+docker pull mcr.microsoft.com/windows/servercore:ltsc2019
+```
+
 ## Otherwise use BuildInPipeline switch
 
 <img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
