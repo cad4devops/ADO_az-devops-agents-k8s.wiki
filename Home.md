@@ -168,6 +168,8 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/46a46588-4cf5-478e-81e5-4989ca4c86e8" />
 1. to
 <img alt="image" src="https://github.com/user-attachments/assets/6e28f1a7-42e4-4de3-aca8-2370b4557580" />
+1. so should have many agents
+<img alt="image" src="https://github.com/user-attachments/assets/644af647-2bd8-46b5-b21c-930cdffd16be" />
 
 
 # Troubleshooting
