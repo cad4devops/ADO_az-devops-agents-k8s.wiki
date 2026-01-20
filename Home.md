@@ -15,7 +15,7 @@
 
 ## Set: Environment variable AZDO_PAT set with Azure DevOps Personal Access Token
 
-Based on the documentation, the AZDO_PAT (Azure DevOps Personal Access Token) requires the following scopes:
+The AZDO_PAT (Azure DevOps Personal Access Token) requires the following scopes:
 
 * **Agent Pools**: read, manage
 * **Build**: read, execute
