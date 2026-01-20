@@ -156,6 +156,12 @@ with tags:
 1. as
 <img alt="image" src="https://github.com/user-attachments/assets/59455313-6e16-4bcd-8486-e8524db1110b" />
 
+### Fully working system
+
+1. looks like
+<img alt="image" src="https://github.com/user-attachments/assets/0ae39bc4-71ec-45f2-a9b3-ceb19f28dba6" />
+
+
 # Troubleshooting
 
 <img alt="image" src="https://github.com/user-attachments/assets/f5ea0784-a89d-479b-982e-7569fe1d0a65" />
