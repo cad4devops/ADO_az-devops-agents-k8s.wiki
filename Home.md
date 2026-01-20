@@ -13,6 +13,8 @@
 
 <img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
 
+## Set: Environment variable AZDO_PAT set with Azure DevOps Personal Access Token
+
 ## Run bootstrap script
 
 1. clone locally
