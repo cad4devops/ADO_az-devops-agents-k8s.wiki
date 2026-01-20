@@ -35,4 +35,6 @@ For instance:
   -EnableWindows `
   -EnsureWindowsDocker
 ```
+<img alt="image" src="https://github.com/user-attachments/assets/f9f81e74-a262-474c-91ae-de6e87f0cc2d" />
+
 
