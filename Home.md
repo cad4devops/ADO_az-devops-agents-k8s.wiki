@@ -41,7 +41,7 @@ For instance:
   -Location canadacentral `
   -ADOCollectionName MngEnvMCAP675646 `
   -AzureDevOpsProject AKS_agents_002 `
-  -AzureDevOpsRepo AKS_agents_002 `
+  -AzureDevOpsRepo ADO_az-devops-agents-k8s `
   -EnableWindows `
   -EnsureWindowsDocker
 ```
