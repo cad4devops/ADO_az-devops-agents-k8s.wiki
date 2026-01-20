@@ -170,3 +170,8 @@ with tags:
 
 
 <img alt="image" src="https://github.com/user-attachments/assets/043031ba-4153-436e-b99e-1cc47920bb6e" />
+
+## Need the DIND variant images in container registry
+
+<img alt="image" src="https://github.com/user-attachments/assets/c38aa531-0a88-4e83-b046-03f45c6cb1c7" />
+
