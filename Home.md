@@ -126,6 +126,12 @@ with tags:
 
 ## Next Steps
 
+### Commit and Push Pipeline Changes
+
+1. do push
+<img alt="image" src="https://github.com/user-attachments/assets/11405954-5fc9-4880-bf85-2ea7af28e21a" />
+
+
 ### Run Helm Pipeline
 
 1. as:
