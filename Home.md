@@ -170,6 +170,8 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/6e28f1a7-42e4-4de3-aca8-2370b4557580" />
 1. so should have many agents
 <img alt="image" src="https://github.com/user-attachments/assets/644af647-2bd8-46b5-b21c-930cdffd16be" />
+1. all 10 agents - 5 windows - 5 linux
+<img alt="image" src="https://github.com/user-attachments/assets/71d30a01-2292-4c34-9f85-8797bd5aecb7" />
 
 
 # Troubleshooting
