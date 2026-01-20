@@ -156,5 +156,12 @@ with tags:
 1. as
 <img alt="image" src="https://github.com/user-attachments/assets/59455313-6e16-4bcd-8486-e8524db1110b" />
 
+# Troubleshooting
+
+<img alt="image" src="https://github.com/user-attachments/assets/f5ea0784-a89d-479b-982e-7569fe1d0a65" />
+
+## Rerun the idempotent pipeline
+
+
 
 
