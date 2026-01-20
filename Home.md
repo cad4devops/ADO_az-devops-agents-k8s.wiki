@@ -146,6 +146,11 @@ with tags:
 
 1. ensure it works
 <img alt="image" src="https://github.com/user-attachments/assets/cc2283cb-7486-43f9-a171-a130b5656ee8" />
+1. key step
+<img alt="image" src="https://github.com/user-attachments/assets/23b4fa32-6b03-4bcc-9dfc-0cef6d295e11" />
+1. should now see the agent pools
+<img alt="image" src="https://github.com/user-attachments/assets/8948d6ef-b6fe-44f9-b9d1-0d9815a1057b" />
+
 
 
 
