@@ -81,6 +81,13 @@ For instance:
 
 <img alt="image" src="https://github.com/user-attachments/assets/ba7e6482-d7d3-42f1-8564-b43fe4c50690" />
 
+<img alt="image" src="https://github.com/user-attachments/assets/51f2b649-e70f-4247-95ae-dedec667e77e" />
+
+with tags:
+<img alt="image" src="https://github.com/user-attachments/assets/104c39bf-fd9f-43bf-8b3e-0a24914efa50" />
+
+
+<img alt="image" src="https://github.com/user-attachments/assets/cd567c1a-8df9-4686-a1ea-3c10f8e96fd8" />
 
 
 
