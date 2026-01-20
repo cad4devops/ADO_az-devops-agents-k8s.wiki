@@ -162,6 +162,12 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/0ae39bc4-71ec-45f2-a9b3-ceb19f28dba6" />
 <img alt="image" src="https://github.com/user-attachments/assets/acbff963-63e5-4a67-aa9a-c8353c530b8b" />
 
+### If not enough parallel jobs
+
+1. increase it!
+<img alt="image" src="https://github.com/user-attachments/assets/46a46588-4cf5-478e-81e5-4989ca4c86e8" />
+1. to
+<img alt="image" src="https://github.com/user-attachments/assets/6e28f1a7-42e4-4de3-aca8-2370b4557580" />
 
 
 # Troubleshooting
