@@ -133,6 +133,9 @@ with tags:
 
 ### Create Service Connection if CreateWifServiceConnection switch was not used
 
+<img alt="image" src="https://github.com/user-attachments/assets/baba4d5a-3528-4f83-ad6e-c330f1eddb44" />
+
+
 ### Run Helm Pipeline
 
 1. as:
