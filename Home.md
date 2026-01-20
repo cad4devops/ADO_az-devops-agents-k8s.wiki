@@ -151,6 +151,10 @@ with tags:
 1. should now see the agent pools
 <img alt="image" src="https://github.com/user-attachments/assets/8948d6ef-b6fe-44f9-b9d1-0d9815a1057b" />
 
+### See the triggerered pipelines
+
+1. as
+<img alt="image" src="https://github.com/user-attachments/assets/59455313-6e16-4bcd-8486-e8524db1110b" />
 
 
 
