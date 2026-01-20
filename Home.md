@@ -17,6 +17,9 @@ docker pull mcr.microsoft.com/windows/servercore:ltsc2022
 docker pull mcr.microsoft.com/windows/servercore:ltsc2019
 ```
 
+<img alt="image" src="https://github.com/user-attachments/assets/428a353b-1b2a-4f44-ad3b-69feb22cc4ef" />
+
+
 ## Otherwise use BuildInPipeline switch
 
 <img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
