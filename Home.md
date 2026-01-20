@@ -124,4 +124,10 @@ with tags:
 1. library
 <img alt="image" src="https://github.com/user-attachments/assets/fd1e9a2c-3942-4ddd-ba28-01b6a4d7dd7a" />
 
+## Next Steps
+
+### Run Helm Pipeline
+
+1. as:
+
 
