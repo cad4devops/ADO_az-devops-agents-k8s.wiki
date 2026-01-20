@@ -15,6 +15,22 @@
 
 ## Set: Environment variable AZDO_PAT set with Azure DevOps Personal Access Token
 
+Based on the documentation, the AZDO_PAT (Azure DevOps Personal Access Token) requires the following scopes:
+
+Agent Pools: read, manage
+Build: read, execute
+Code: read
+Variable Groups: read, create, manage
+Secure Files: read, create, manage
+These scopes are needed because the bootstrap script uses the PAT to:
+
+Query and create agent pools
+Create/update variable groups with secrets
+Upload secure files (like kubeconfig)
+Trigger pipeline runs
+Access repository information
+The script validates the PAT and will list these required scopes if it detects a placeholder value.
+
 ## Run bootstrap script
 
 1. clone locally
