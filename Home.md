@@ -11,6 +11,7 @@
 <img alt="image" src="https://github.com/user-attachments/assets/d4eeb2b2-951e-44d7-9145-240582598910" />
 <img alt="image" src="https://github.com/user-attachments/assets/7efc0f99-c3e7-4dca-916b-e334a9819249" />
 1. run bootstrap script
+
 ```PowerShell
 # Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
 .\bootstrap-and-build.ps1 `
@@ -21,7 +22,9 @@
   -EnableWindows `
   -EnsureWindowsDocker
 ```
+
 For instance:
+
 ```PowerShell
 # Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
 .\bootstrap-and-build.ps1 `
