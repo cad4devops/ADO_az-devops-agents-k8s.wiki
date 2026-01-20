@@ -109,5 +109,8 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/94f72a77-9dfa-49a1-85fb-a435907a1113" />
 
 
-<img alt="image" src="https://github.com/user-attachments/assets/a8e720fc-5081-458e-bfe0-ce406186327d" />
+### Windows DIND
+
+<img alt="image" src="https://github.com/user-attachments/assets/c79edeb1-0f45-4425-9c00-eab0fd379b54" />
+
 
