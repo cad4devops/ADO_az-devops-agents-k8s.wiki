@@ -49,4 +49,10 @@ For instance:
 ```
 <img alt="image" src="https://github.com/user-attachments/assets/cf66450f-4a39-4d75-a2ec-9203f97be870" />
 
+## Follow script execution
+
+1. Example output
+<img alt="image" src="https://github.com/user-attachments/assets/47b8f996-813b-452c-8f9c-7671c4f50133" />
+
+
 
