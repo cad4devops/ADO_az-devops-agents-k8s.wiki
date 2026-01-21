@@ -24,6 +24,10 @@ docker pull mcr.microsoft.com/windows/servercore:ltsc2019
 
 <img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
 
+And run the weekly pipeline to build the docker images:
+<img alt="image" src="https://github.com/user-attachments/assets/1562cf88-9f3e-4c9c-8c2f-ab058c6e162c" />
+
+
 ## Set: Environment variable AZDO_PAT set with Azure DevOps Personal Access Token
 
 The AZDO_PAT (Azure DevOps Personal Access Token) requires the following scopes:
