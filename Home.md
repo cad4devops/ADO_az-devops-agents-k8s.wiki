@@ -191,6 +191,7 @@ with tags:
 
 <img alt="image" src="https://github.com/user-attachments/assets/6c8ecfdf-a559-4c50-80c7-b25589b8f05e" />
 
+In order to tag repo, need Contribute permission:
 
 <img alt="image" src="https://github.com/user-attachments/assets/043031ba-4153-436e-b99e-1cc47920bb6e" />
 
