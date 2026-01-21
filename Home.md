@@ -26,7 +26,7 @@ docker pull mcr.microsoft.com/windows/servercore:ltsc2019
 
 And run the weekly pipeline to build the docker images:
 <img alt="image" src="https://github.com/user-attachments/assets/1562cf88-9f3e-4c9c-8c2f-ab058c6e162c" />
-This will also generate the wiki of image contents:
+This will also generate the wiki of image contents (**Tooling Report**):
 <img alt="image" src="https://github.com/user-attachments/assets/4a0a5fee-abec-4124-8286-758de6548d3d" />
 
 
