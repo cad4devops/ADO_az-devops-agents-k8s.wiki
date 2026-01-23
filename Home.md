@@ -205,3 +205,35 @@ In order to tag repo, need Contribute permission:
 
 <img alt="image" src="https://github.com/user-attachments/assets/c38aa531-0a88-4e83-b046-03f45c6cb1c7" />
 
+## Windows DIND Issue
+
+```text
+Starting: Docker DinD smoke test (Windows)
+==============================================================================
+Task         : PowerShell
+Description  : Run a PowerShell script on Linux, macOS, or Windows
+Version      : 2.266.0
+Author       : Microsoft Corporation
+Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/powershell
+==============================================================================
+Generating script.
+========================== Starting Command Output ===========================
+"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command ". 'C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1'"
+Windows DinD smoke test
+Note: Requires Docker Engine installed on Windows nodes (works on both AKS and AKS-HCI with containerd)
+Checking for Docker daemon access via named pipe: \\.\pipe\docker_engine
+C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1 : Docker engine pipe '\\.\pipe\docker_engine' not 
+found. This Windows DinD agent should have the host Docker pipe mounted.
+At line:1 char:1
++ . 'C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1'
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.p 
+   s1
+##[error]PowerShell exited with code '1'.
+ 
+Finishing: Docker DinD smoke test (Windows)
+```
+
+Rerun pipeline
+
