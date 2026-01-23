@@ -235,5 +235,23 @@ At line:1 char:1
 Finishing: Docker DinD smoke test (Windows)
 ```
 
-Rerun pipeline
+Rerun "deploy self hosted" pipeline
+
+<img alt="image" src="https://github.com/user-attachments/assets/4123c848-d1d0-45cd-9d9c-89150dd6953f" />
+
+And then revalidate
+
+<img alt="image" src="https://github.com/user-attachments/assets/ff6d4976-d023-487b-a3f6-38b6d6da099f" />
+
+with Linux wait times
+
+<img alt="image" src="https://github.com/user-attachments/assets/ab2b081d-679c-4430-82d3-259eab63ce69" />
+
+and windows wait times
+
+<img alt="image" src="https://github.com/user-attachments/assets/48f53892-7fbf-49e9-a3f7-f1cff0736cfd" />
+
+
+
+
 
