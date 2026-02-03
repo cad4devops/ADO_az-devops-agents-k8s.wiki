@@ -479,6 +479,38 @@ can scale up or down nodes
 <img alt="image" src="https://github.com/user-attachments/assets/e46606de-7d2f-4af2-9354-5dc1196da86e" />
 
 
+### Monitoring Self-Hosted Agents in Azure Portal
+
+When using **self-hosted agents** on Azure Kubernetes Service (AKS), monitoring resource utilization helps optimize performance and cost.
+
+#### Pod Scaling Behavior
+
+When deploying Azure DevOps self-hosted agents as Windows containers on AKS:
+
+- Each Windows pod runs a single agent instance
+- KEDA scales pods horizontally based on Azure DevOps queue depth
+- The cluster autoscaler adds nodes when pod capacity is exceeded
+- **Resource consideration**: Windows containers have higher resource requirements than Linux containers
+- For the given SKU configuration, approximately **3 agent pods** fit per Windows node due to memory and CPU constraints
+
+> **Tip:** Monitor the Azure Portal to understand scaling patterns and right-size your agent infrastructure based on actual workload demands.
+
+> **Screenshot:** Azure Portal monitoring view for container instances showing scaling behavior when pipeline jobs are queued
+
+<img alt="Azure Portal showing container instance monitoring with three Windows containers per node, demonstrating horizontal scaling behavior for self-hosted agents" src="https://github.com/user-attachments/assets/a6961c02-e57c-4239-959d-058f6c211920" />
+
+#### Key Metrics to Monitor
+
+| Metric | Why It Matters |
+|--------|----------------|
+| **CPU Utilization** | High CPU may indicate need for larger SKU or more pods |
+| **Memory Usage** | Windows containers require more memory; monitor for OOM issues |
+| **Pod Count** | Track scaling to correlate with Azure DevOps queue depth |
+| **Pod Restarts** | Frequent restarts may indicate configuration or health issues |
+| **Network I/O** | High network usage during artifact upload/download phases |
+
+
+
 ---
 
 ## Troubleshooting
