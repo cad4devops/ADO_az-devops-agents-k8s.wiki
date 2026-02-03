@@ -358,7 +358,17 @@ should take about 50 minutes
 
 <img  alt="image" src="https://github.com/user-attachments/assets/78bf6ed7-a5bd-415a-8255-45d9bc5ebbee" />
 
+### Add Generic Contribute Permissions
 
+If you see this error:
+
+<img  alt="image" src="https://github.com/user-attachments/assets/6d418259-25d6-43b0-82cc-dbc43eb04e1f" />
+
+as per:
+
+<img  alt="image" src="https://github.com/user-attachments/assets/a388176b-4b59-4582-bd73-21f96698e025" />
+
+then rerun pipeline
 
 
 
