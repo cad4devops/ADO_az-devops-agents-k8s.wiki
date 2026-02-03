@@ -474,6 +474,11 @@ When pods need more capacity, the cluster autoscaler adds VM nodes:
 
 <img alt="Azure portal showing AKS cluster autoscaler scaling up nodes" src="https://github.com/user-attachments/assets/f34dd675-4e96-44c1-bec0-e68340178453" />
 
+can scale up or down nodes
+
+<img alt="image" src="https://github.com/user-attachments/assets/e46606de-7d2f-4af2-9354-5dc1196da86e" />
+
+
 ---
 
 ## Troubleshooting
