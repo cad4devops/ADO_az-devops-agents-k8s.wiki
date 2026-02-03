@@ -183,6 +183,11 @@ with tags:
 <img alt="image" src="https://github.com/user-attachments/assets/d0c934ef-617f-485c-b1d9-fd53d17d5acf" />
 
 
+# Autoscaler
+
+will autoscale nodes if needed:
+
+<img alt="image" src="https://github.com/user-attachments/assets/f34dd675-4e96-44c1-bec0-e68340178453" />
 
 
 # Troubleshooting
