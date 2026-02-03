@@ -14,10 +14,11 @@ Welcome to the setup guide for deploying **scalable, cost-efficient Azure DevOps
 6. [Step 4: Run the Bootstrap Script](#step-4-run-the-bootstrap-script)
 7. [Step 5: Monitor Script Execution](#step-5-monitor-script-execution)
 8. [Step 6: Complete Azure DevOps Setup](#step-6-complete-azure-devops-setup)
-9. [Step 7: Deploy Agents with Helm Pipeline](#step-7-deploy-agents-with-helm-pipeline)
-10. [Step 8: Verify Working System](#step-8-verify-working-system)
-11. [Autoscaling](#autoscaling)
-12. [Troubleshooting](#troubleshooting)
+9. [Step 7: Run Build Docker Images Pipeline](#step-7-run-build-docker-images-pipeline)
+10. [Step 8: Deploy Agents with Helm Pipeline](#step-8-deploy-agents-with-helm-pipeline)
+11. [Step 9: Verify Working System](#step-9-verify-working-system)
+12. [Autoscaling](#autoscaling)
+13. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -343,36 +344,48 @@ If you didn't use the `-CreateWifServiceConnection` switch, manually create an A
 
 ---
 
+## Step 7: Run Build Docker Images Pipeline
 
-## Step 6.5: Run Build Docker images pipeline
+If you used the `-BuildInPipeline` switch during bootstrap, run the Docker image build pipeline now.
 
-if you used -BuildInPipeline switch now is the time to run pipeline
+1. Navigate to **Pipelines** and locate the weekly agent images refresh pipeline
+2. Click **Run pipeline** to start the build
 
-<img  alt="image" src="https://github.com/user-attachments/assets/bdb7a425-c056-43fa-9859-95753cd2fbf8" />
+> **Screenshot:** Weekly agent images refresh pipeline ready to run
 
-accept perms as usual
+<img alt="Azure DevOps Pipelines page showing weekly-agent-images-refresh pipeline with Run pipeline button" src="https://github.com/user-attachments/assets/bdb7a425-c056-43fa-9859-95753cd2fbf8" />
 
-<img  alt="image" src="https://github.com/user-attachments/assets/6633fb66-5d04-4c8e-a3a9-9b03a19b5c45" />
+3. Accept the pipeline permissions when prompted
 
-should take about 50 minutes
+> **Screenshot:** Pipeline permissions approval dialog
 
-<img  alt="image" src="https://github.com/user-attachments/assets/78bf6ed7-a5bd-415a-8255-45d9bc5ebbee" />
+<img alt="Azure DevOps pipeline permissions dialog requesting access to resources" src="https://github.com/user-attachments/assets/6633fb66-5d04-4c8e-a3a9-9b03a19b5c45" />
+
+4. Monitor the build progress (typically takes approximately 50 minutes)
+
+> **Screenshot:** Pipeline execution showing build stages in progress
+
+<img alt="Azure DevOps pipeline run showing Docker image build stages completing" src="https://github.com/user-attachments/assets/78bf6ed7-a5bd-415a-8255-45d9bc5ebbee" />
 
 ### Add Generic Contribute Permissions
 
-If you see this error:
+If you encounter a permissions error during the build:
 
-<img  alt="image" src="https://github.com/user-attachments/assets/6d418259-25d6-43b0-82cc-dbc43eb04e1f" />
+> **Screenshot:** Pipeline error indicating missing permissions
 
-as per:
+<img alt="Azure DevOps pipeline error message showing insufficient permissions for repository operations" src="https://github.com/user-attachments/assets/6d418259-25d6-43b0-82cc-dbc43eb04e1f" />
 
-<img  alt="image" src="https://github.com/user-attachments/assets/a388176b-4b59-4582-bd73-21f96698e025" />
+Grant Contribute permissions to the build service:
 
-then rerun pipeline
+> **Screenshot:** Repository security settings showing permission configuration
 
+<img alt="Azure DevOps repository security settings with Contribute permission being granted to build service" src="https://github.com/user-attachments/assets/a388176b-4b59-4582-bd73-21f96698e025" />
 
+After granting permissions, rerun the pipeline.
 
-## Step 7: Deploy Agents with Helm Pipeline
+---
+
+## Step 8: Deploy Agents with Helm Pipeline
 
 Run the Helm deployment pipeline to deploy agents to your Kubernetes cluster.
 
@@ -421,7 +434,7 @@ The deployment may trigger validation pipelines automatically:
 
 ---
 
-## Step 8: Verify Working System
+## Step 9: Verify Working System
 
 Confirm your self-hosted agents are fully operational.
 
@@ -503,9 +516,11 @@ When pods need more capacity, the cluster autoscaler adds VM nodes:
 
 <img alt="Azure portal showing AKS cluster autoscaler scaling up nodes" src="https://github.com/user-attachments/assets/f34dd675-4e96-44c1-bec0-e68340178453" />
 
-can scale up or down nodes
+The autoscaler can scale nodes up or down based on demand.
 
-<img alt="image" src="https://github.com/user-attachments/assets/e46606de-7d2f-4af2-9354-5dc1196da86e" />
+> **Screenshot:** Node pool scaling configuration in Azure portal
+
+<img alt="Azure portal AKS node pool settings showing scale up and scale down configuration options" src="https://github.com/user-attachments/assets/e46606de-7d2f-4af2-9354-5dc1196da86e" />
 
 
 ### Monitoring Self-Hosted Agents in Azure Portal
@@ -544,10 +559,13 @@ When deploying Azure DevOps self-hosted agents as Windows containers on AKS:
 
 ## Windows Docker Installer Daemon Set
 
-We have daemon set to automatically install docker on new windows nodes
+The solution includes a DaemonSet that automatically installs Docker on new Windows nodes, ensuring Docker-in-Docker capabilities are available without manual intervention.
 
-<img alt="image" src="https://github.com/user-attachments/assets/7be9740a-e46d-4546-82ff-d1b4db729343" />
+> **Screenshot:** Windows Docker installer DaemonSet configuration in Kubernetes
 
+<img alt="Kubernetes DaemonSet YAML configuration showing Windows Docker installer with node selector and volume mounts" src="https://github.com/user-attachments/assets/7be9740a-e46d-4546-82ff-d1b4db729343" />
+
+---
 
 ## Troubleshooting
 
