@@ -1,67 +1,192 @@
-# Quick Start
+# Azure DevOps Self-Hosted Agents on Kubernetes
 
-## Import Repository to your Azure DevOps Organization
+Welcome to the setup guide for deploying **scalable, cost-efficient Azure DevOps self-hosted agents** on Kubernetes. This wiki walks you through importing the [ADO_az-devops-agents-k8s](https://github.com/cad4devops/ADO_az-devops-agents-k8s) repository into Azure DevOps and running the automated bootstrap process.
 
-1. use url ```https://github.com/cad4devops/ADO_az-devops-agents-k8s.git```
-<img alt="image" src="https://github.com/user-attachments/assets/00ba127d-b6c6-405f-ab03-89646b895e0a" />
+---
 
-## If running locally, ensure Docker is running
+## Table of Contents
 
-<img alt="image" src="https://github.com/user-attachments/assets/5a395e6e-0bae-4382-9b36-9ea3899336a5" />
+1. [Overview](#overview)
+2. [Prerequisites](#prerequisites)
+3. [Step 1: Import Repository to Azure DevOps](#step-1-import-repository-to-azure-devops)
+4. [Step 2: Configure Docker Environment](#step-2-configure-docker-environment)
+5. [Step 3: Create Azure DevOps PAT](#step-3-create-azure-devops-pat)
+6. [Step 4: Run the Bootstrap Script](#step-4-run-the-bootstrap-script)
+7. [Step 5: Monitor Script Execution](#step-5-monitor-script-execution)
+8. [Step 6: Complete Azure DevOps Setup](#step-6-complete-azure-devops-setup)
+9. [Step 7: Deploy Agents with Helm Pipeline](#step-7-deploy-agents-with-helm-pipeline)
+10. [Step 8: Verify Working System](#step-8-verify-working-system)
+11. [Autoscaling](#autoscaling)
+12. [Troubleshooting](#troubleshooting)
 
-Good idea to pre-pull windows images
+---
 
-```PowerShell
+## Overview
+
+This solution provides:
+
+| Feature | Description |
+|---------|-------------|
+| **Production-ready Docker images** | Linux, Windows, and Docker-in-Docker (DinD) scenarios |
+| **Helm charts** | Deploy and manage agent pools declaratively |
+| **KEDA auto-scaling** | Scale based on real ADO pipeline queue depth |
+| **Infrastructure as Code** | Bicep examples for container registry provisioning |
+| **Automation scripts** | Simplify local builds, image pushes, and deployment |
+
+### Architecture
+
+```
+Azure DevOps            KEDA (optional)        Kubernetes Cluster
+─────────────           ───────────────        ──────────────────
+ Pipelines  ────┐       Watch Queue Length ──► ScaledObject (KEDA)
+                │                                    │
+  Requests Pool ┴──►  Agent Deployment ◄─────────────┘
+                          (Linux / Windows / DinD pods)
+                            │  Secret (AZP_URL, AZP_TOKEN, AZP_POOL)
+                            │  Mounted Docker socket (optional)
+```
+
+---
+
+## Prerequisites
+
+Before starting, ensure you have:
+
+- [ ] **Azure subscription** with permissions to create resources (AKS, ACR)
+- [ ] **Azure DevOps organization** with project creation permissions
+- [ ] **Azure CLI** (`az`) installed and authenticated
+- [ ] **PowerShell 7+** (pwsh) installed
+- [ ] **Docker Desktop** (if building images locally) or use `-BuildInPipeline` flag
+- [ ] **kubectl** and **Helm** installed
+
+---
+
+## Step 1: Import Repository to Azure DevOps
+
+Import the GitHub repository into your Azure DevOps organization to get all the pipelines, scripts, and Helm charts.
+
+1. Navigate to your Azure DevOps project → **Repos** → **Import repository**
+2. Enter the repository URL:
+
+   ```text
+   https://github.com/cad4devops/ADO_az-devops-agents-k8s.git
+   ```
+
+3. Click **Import** to begin the process
+
+> **Screenshot:** Import repository dialog showing the GitHub URL being imported into Azure DevOps
+
+<img alt="Import repository dialog in Azure DevOps with GitHub URL" src="https://github.com/user-attachments/assets/00ba127d-b6c6-405f-ab03-89646b895e0a" />
+
+---
+
+## Step 2: Configure Docker Environment
+
+You have two options for building the agent Docker images:
+
+### Option A: Build Locally with Docker Desktop (Recommended for Development)
+
+If running locally, ensure Docker Desktop is running and configured for Windows containers:
+
+> **Screenshot:** Docker Desktop running with Windows containers enabled
+
+<img alt="Docker Desktop running showing system resources and container status" src="https://github.com/user-attachments/assets/5a395e6e-0bae-4382-9b36-9ea3899336a5" />
+
+**Pre-pull Windows base images** to speed up builds (this can take 15-30 minutes):
+
+```powershell
+# Pre-pull Windows Server Core images for faster builds
 docker pull mcr.microsoft.com/windows/servercore:ltsc2025
 docker pull mcr.microsoft.com/windows/servercore:ltsc2022
 docker pull mcr.microsoft.com/windows/servercore:ltsc2019
 ```
 
-<img alt="image" src="https://github.com/user-attachments/assets/428a353b-1b2a-4f44-ad3b-69feb22cc4ef" />
+> **Screenshot:** PowerShell window showing successful Docker image pulls
 
+<img alt="PowerShell terminal showing docker pull commands completing successfully" src="https://github.com/user-attachments/assets/428a353b-1b2a-4f44-ad3b-69feb22cc4ef" />
 
-## Otherwise use BuildInPipeline switch
+### Option B: Build in Pipeline (Recommended for Production)
 
-<img alt="image" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
+Skip local Docker builds by using the `-BuildInPipeline` switch. This approach:
 
-And run the weekly pipeline to build the docker images:
-<img alt="image" src="https://github.com/user-attachments/assets/1562cf88-9f3e-4c9c-8c2f-ab058c6e162c" />
-This will also generate the wiki of image contents (**Tooling Report**):
-<img alt="image" src="https://github.com/user-attachments/assets/4a0a5fee-abec-4124-8286-758de6548d3d" />
+- Avoids Docker Desktop installation requirements
+- Builds images in Azure DevOps pipelines
+- Better suited for CI/CD workflows
 
+> **Screenshot:** Bootstrap command with `-BuildInPipeline` flag enabled
 
-## Set: Environment variable AZDO_PAT set with Azure DevOps Personal Access Token
+<img alt="Bootstrap script parameters showing BuildInPipeline switch enabled" src="https://github.com/user-attachments/assets/f69263b3-bca1-4841-abf6-358b805cb822" />
 
-The AZDO_PAT (Azure DevOps Personal Access Token) requires the following scopes:
+After bootstrap completes, run the **Weekly Agent Images Refresh** pipeline to build the Docker images:
 
-* **Agent Pools**: read, manage
-* **Build**: read, execute
-* **Code**: read
-* **Variable Groups**: read, create, manage
-* **Secure Files**: read, create, manage
+> **Screenshot:** Weekly refresh pipeline in Azure DevOps ready to run
 
-These scopes are needed because the bootstrap script uses the PAT to:
+<img alt="Azure DevOps pipeline run dialog for weekly-agent-images-refresh pipeline" src="https://github.com/user-attachments/assets/1562cf88-9f3e-4c9c-8c2f-ab058c6e162c" />
 
-- Query and create agent pools
-- Create/update variable groups with secrets
-- Upload secure files (like kubeconfig)
-- Trigger pipeline runs
-- Access repository information
+The pipeline also generates a **Tooling Report** wiki page documenting the installed tools in each image:
 
-The script validates the PAT and will list these required scopes if it detects a placeholder value.
+> **Screenshot:** Generated tooling report showing installed software versions
 
-## Run bootstrap script
+<img alt="Wiki page showing tooling report with installed software versions in agent images" src="https://github.com/user-attachments/assets/4a0a5fee-abec-4124-8286-758de6548d3d" />
 
-1. clone locally
-<img alt="image" src="https://github.com/user-attachments/assets/d4eeb2b2-951e-44d7-9145-240582598910" />
-<img alt="image" src="https://github.com/user-attachments/assets/7efc0f99-c3e7-4dca-916b-e334a9819249" />
-1. run bootstrap script
+---
 
-```PowerShell
-# Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
+## Step 3: Create Azure DevOps PAT
+
+The bootstrap script requires an Azure DevOps Personal Access Token (PAT) with specific permissions.
+
+### Required PAT Scopes
+
+| Scope | Permission | Purpose |
+|-------|------------|---------|
+| **Agent Pools** | Read, Manage | Query and create agent pools |
+| **Build** | Read, Execute | Trigger pipeline runs |
+| **Code** | Read | Access repository information |
+| **Variable Groups** | Read, Create, Manage | Create/update variable groups with secrets |
+| **Secure Files** | Read, Create, Manage | Upload kubeconfig files |
+
+### Set the Environment Variable
+
+```powershell
+# Option 1: Set directly in PowerShell session
+$env:AZDO_PAT = 'your-actual-pat-token-here'
+
+# Option 2: Use .env file (recommended for persistence)
+# Copy .env.example to .env and update with your PAT
+cp .env.example .env
+# Edit .env file: AZDO_PAT=your-actual-pat-token-here
+```
+
+> ⚠️ **Security Note:** Never commit your PAT to source control. The script validates the PAT and will reject placeholder values like `your-pat-token-here`.
+
+---
+
+## Step 4: Run the Bootstrap Script
+
+The `bootstrap-and-build.ps1` script performs end-to-end onboarding:
+
+1. ✅ Deploy infrastructure (AKS, ACR) via Bicep
+2. ✅ Build and push agent Docker images
+3. ✅ Render pipeline templates
+4. ✅ Provision Azure DevOps resources (variable groups, secure files, pipelines)
+
+### Clone and Navigate to Repository
+
+> **Screenshot:** Visual Studio Code with repository cloned locally
+
+<img alt="VS Code showing cloned repository in Explorer panel" src="https://github.com/user-attachments/assets/d4eeb2b2-951e-44d7-9145-240582598910" />
+
+> **Screenshot:** Terminal ready to run bootstrap script
+
+<img alt="PowerShell terminal in VS Code ready to execute bootstrap script" src="https://github.com/user-attachments/assets/7efc0f99-c3e7-4dca-916b-e334a9819249" />
+
+### Bootstrap Command Syntax
+
+```powershell
+# Full local build with Windows DinD support
 .\bootstrap-and-build.ps1 `
-  -InstanceNumber 002 `
-  -Location canadacentral `
+  -InstanceNumber <number> `
+  -Location <azure-region> `
   -ADOCollectionName <org> `
   -AzureDevOpsProject <project> `
   -AzureDevOpsRepo <repo> `
@@ -69,9 +194,23 @@ The script validates the PAT and will list these required scopes if it detects a
   -EnsureWindowsDocker
 ```
 
-For instance:
+### Parameter Reference
 
-```PowerShell
+| Parameter | Required | Description | Example |
+|-----------|----------|-------------|---------|
+| `-InstanceNumber` | Yes | Unique identifier for this deployment | `002` |
+| `-Location` | Yes | Azure region for resources | `canadacentral` |
+| `-ADOCollectionName` | Yes | Azure DevOps organization name | `MngEnvMCAP675646` |
+| `-AzureDevOpsProject` | Yes | Azure DevOps project name | `AKS_agents_002` |
+| `-AzureDevOpsRepo` | Yes | Repository name in Azure DevOps | `ADO_az-devops-agents-k8s` |
+| `-EnableWindows` | No | Enable Windows agent builds | (switch) |
+| `-EnsureWindowsDocker` | No | Install Docker on Windows nodes | (switch) |
+| `-BuildInPipeline` | No | Skip local builds, use pipeline | (switch) |
+| `-ContainerRegistryName` | No | Use existing ACR (skip creation) | `myacr` |
+
+### Example Command
+
+```powershell
 # Automated Windows DinD setup - works on both Azure AKS and AKS-HCI
 .\bootstrap-and-build.ps1 `
   -InstanceNumber 002 `
@@ -82,179 +221,363 @@ For instance:
   -EnableWindows `
   -EnsureWindowsDocker
 ```
-<img alt="image" src="https://github.com/user-attachments/assets/cf66450f-4a39-4d75-a2ec-9203f97be870" />
 
-## Follow script execution
+> **Screenshot:** Bootstrap script executing in PowerShell
 
-1. Example output
-<img alt="image" src="https://github.com/user-attachments/assets/47b8f996-813b-452c-8f9c-7671c4f50133" />
+<img alt="PowerShell window showing bootstrap-and-build.ps1 command executing with parameters" src="https://github.com/user-attachments/assets/cf66450f-4a39-4d75-a2ec-9203f97be870" />
 
-### AKS and Container Registry
+---
 
-1. get created first
-<img alt="image" src="https://github.com/user-attachments/assets/752f07e0-006b-4599-9264-6b2e2048ec98" />
+## Step 5: Monitor Script Execution
 
-### Linux then Windows Agent Images will be built and pushed
+The bootstrap script provides detailed progress output. Monitor each phase to ensure successful completion.
 
-<img alt="image" src="https://github.com/user-attachments/assets/ba7e6482-d7d3-42f1-8564-b43fe4c50690" />
+### Initial Script Output
 
-<img alt="image" src="https://github.com/user-attachments/assets/51f2b649-e70f-4247-95ae-dedec667e77e" />
+> **Screenshot:** Bootstrap script starting with initial configuration output
 
-with tags:
-<img alt="image" src="https://github.com/user-attachments/assets/104c39bf-fd9f-43bf-8b3e-0a24914efa50" />
+<img alt="PowerShell showing bootstrap script initial output with configuration summary" src="https://github.com/user-attachments/assets/47b8f996-813b-452c-8f9c-7671c4f50133" />
 
+### Phase 1: Azure Infrastructure Deployment
 
-<img alt="image" src="https://github.com/user-attachments/assets/cd567c1a-8df9-4686-a1ea-3c10f8e96fd8" />
+The script first creates the AKS cluster and Azure Container Registry:
 
-<img alt="image" src="https://github.com/user-attachments/assets/68bd9b05-378f-4ac2-95a2-aa62df1bef69" />
+> **Screenshot:** Azure portal showing AKS cluster and ACR being provisioned
 
-<img alt="image" src="https://github.com/user-attachments/assets/d446f8b7-7e13-454f-96d5-34667f30bb54" />
+<img alt="Azure portal resource group showing AKS cluster and Container Registry resources" src="https://github.com/user-attachments/assets/752f07e0-006b-4599-9264-6b2e2048ec98" />
 
-<img alt="image" src="https://github.com/user-attachments/assets/69e9ba86-5c27-45a9-bcd2-d1d315c07058" />
+### Phase 2: Build and Push Agent Images
 
-<img alt="image" src="https://github.com/user-attachments/assets/94f72a77-9dfa-49a1-85fb-a435907a1113" />
+The script builds Linux images first, then Windows images:
 
+> **Screenshot:** Docker build progress for Linux and Windows agent images
 
-### Windows DIND
+<img alt="Terminal showing Docker build and push progress for agent images" src="https://github.com/user-attachments/assets/ba7e6482-d7d3-42f1-8564-b43fe4c50690" />
 
-<img alt="image" src="https://github.com/user-attachments/assets/c79edeb1-0f45-4425-9c00-eab0fd379b54" />
+> **Screenshot:** Images pushed to Azure Container Registry
 
-### Azure DevOps Artifacts created
+<img alt="Azure portal showing container images in ACR repository list" src="https://github.com/user-attachments/assets/51f2b649-e70f-4247-95ae-dedec667e77e" />
 
-<img alt="image" src="https://github.com/user-attachments/assets/fa465946-efb2-49cb-b42b-848bfee5bd97" />
+> **Screenshot:** Image tags in the container registry showing version information
 
-<img alt="image" src="https://github.com/user-attachments/assets/183e0f57-8d86-44b3-9cb3-845f40131834" />
+<img alt="ACR repository showing image tags with version and date information" src="https://github.com/user-attachments/assets/104c39bf-fd9f-43bf-8b3e-0a24914efa50" />
 
-1. pipelines
-<img alt="image" src="https://github.com/user-attachments/assets/84e19177-4d24-4caa-a8b3-130f78e131ec" />
-1. library
-<img alt="image" src="https://github.com/user-attachments/assets/fd1e9a2c-3942-4ddd-ba28-01b6a4d7dd7a" />
+### Phase 3: Agent Deployment Progress
 
-## Next Steps
+The script continues deploying agents to the Kubernetes cluster:
+
+> **Screenshots:** Deployment progress showing pods being created
+
+<img alt="Terminal output showing Helm deployment progress" src="https://github.com/user-attachments/assets/cd567c1a-8df9-4686-a1ea-3c10f8e96fd8" />
+
+<img alt="Kubernetes dashboard showing agent pods starting" src="https://github.com/user-attachments/assets/68bd9b05-378f-4ac2-95a2-aa62df1bef69" />
+
+<img alt="kubectl output showing pod status" src="https://github.com/user-attachments/assets/d446f8b7-7e13-454f-96d5-34667f30bb54" />
+
+<img alt="Agent registration progress in terminal" src="https://github.com/user-attachments/assets/69e9ba86-5c27-45a9-bcd2-d1d315c07058" />
+
+<img alt="Successful agent registration confirmation" src="https://github.com/user-attachments/assets/94f72a77-9dfa-49a1-85fb-a435907a1113" />
+
+### Windows Docker-in-Docker (DinD) Setup
+
+If you enabled `-EnableWindows -EnsureWindowsDocker`, the script automatically installs Docker on Windows nodes:
+
+> **Screenshot:** Windows DinD installation and configuration
+
+<img alt="Terminal showing Windows Docker installation on AKS nodes" src="https://github.com/user-attachments/assets/c79edeb1-0f45-4425-9c00-eab0fd379b54" />
+
+---
+
+## Step 6: Complete Azure DevOps Setup
+
+After the bootstrap script completes, review the artifacts created in Azure DevOps.
+
+### Created Azure DevOps Artifacts
+
+The bootstrap script creates several resources in your Azure DevOps project:
+
+> **Screenshot:** Azure DevOps project overview showing created resources
+
+<img alt="Azure DevOps project dashboard with pipelines and repos" src="https://github.com/user-attachments/assets/fa465946-efb2-49cb-b42b-848bfee5bd97" />
+
+<img alt="Azure DevOps repository with imported code" src="https://github.com/user-attachments/assets/183e0f57-8d86-44b3-9cb3-845f40131834" />
+
+#### Pipelines Created
+
+The following pipelines are automatically created:
+
+| Pipeline | Purpose |
+|----------|---------|
+| `deploy-selfhosted-agents-helm` | Helm deployment of agent pools |
+| `validate-selfhosted-agents` | Verify agent registration |
+| `weekly-agent-images-refresh` | Scheduled image rebuilds |
+| `uninstall-selfhosted-agents` | Cleanup pipeline |
+
+> **Screenshot:** Pipelines list in Azure DevOps
+
+<img alt="Azure DevOps Pipelines section showing all created pipelines" src="https://github.com/user-attachments/assets/84e19177-4d24-4caa-a8b3-130f78e131ec" />
+
+#### Library (Variable Groups and Secure Files)
+
+The script creates a variable group with connection secrets and uploads the kubeconfig as a secure file:
+
+> **Screenshot:** Library section showing variable groups and secure files
+
+<img alt="Azure DevOps Library with variable group containing deployment secrets" src="https://github.com/user-attachments/assets/fd1e9a2c-3942-4ddd-ba28-01b6a4d7dd7a" />
 
 ### Commit and Push Pipeline Changes
 
-1. do push
-<img alt="image" src="https://github.com/user-attachments/assets/11405954-5fc9-4880-bf85-2ea7af28e21a" />
+If the bootstrap modified pipeline YAML files, commit and push the changes:
 
-### Create Service Connection if CreateWifServiceConnection switch was not used
+> **Screenshot:** Git changes ready to commit in VS Code
 
-<img alt="image" src="https://github.com/user-attachments/assets/baba4d5a-3528-4f83-ad6e-c330f1eddb44" />
+<img alt="VS Code source control showing modified files ready to commit" src="https://github.com/user-attachments/assets/11405954-5fc9-4880-bf85-2ea7af28e21a" />
 
+### Create Service Connection (If Needed)
 
-### Run Helm Pipeline
+If you didn't use the `-CreateWifServiceConnection` switch, manually create an Azure Resource Manager service connection:
 
-1. as:
-<img alt="image" src="https://github.com/user-attachments/assets/f357889a-b7ce-4f38-80be-33ae67f2f8ac" />
-<img alt="image" src="https://github.com/user-attachments/assets/5191bdc3-42e3-457d-a212-3a56d39d415f" />
+> **Screenshot:** Service connection setup in Azure DevOps
 
-### Monitor pipeline Execution
+<img alt="Azure DevOps service connections page with ARM connection configuration" src="https://github.com/user-attachments/assets/baba4d5a-3528-4f83-ad6e-c330f1eddb44" />
 
-1. ensure it works
-<img alt="image" src="https://github.com/user-attachments/assets/cc2283cb-7486-43f9-a171-a130b5656ee8" />
-1. key step
-<img alt="image" src="https://github.com/user-attachments/assets/23b4fa32-6b03-4bcc-9dfc-0cef6d295e11" />
-1. should now see the agent pools
-<img alt="image" src="https://github.com/user-attachments/assets/8948d6ef-b6fe-44f9-b9d1-0d9815a1057b" />
+---
 
-### See the triggerered pipelines
+## Step 7: Deploy Agents with Helm Pipeline
 
-1. as
-<img alt="image" src="https://github.com/user-attachments/assets/59455313-6e16-4bcd-8486-e8524db1110b" />
+Run the Helm deployment pipeline to deploy agents to your Kubernetes cluster.
 
-### Fully working system
+### Run the Deploy Pipeline
 
-1. looks like
-<img alt="image" src="https://github.com/user-attachments/assets/0ae39bc4-71ec-45f2-a9b3-ceb19f28dba6" />
-<img alt="image" src="https://github.com/user-attachments/assets/acbff963-63e5-4a67-aa9a-c8353c530b8b" />
+1. Navigate to **Pipelines** → **deploy-selfhosted-agents-helm**
+2. Click **Run pipeline**
+3. Configure the parameters as needed
 
-### If not enough parallel jobs
+> **Screenshot:** Pipeline run configuration dialog
 
-1. increase it!
-<img alt="image" src="https://github.com/user-attachments/assets/46a46588-4cf5-478e-81e5-4989ca4c86e8" />
-1. to
-<img alt="image" src="https://github.com/user-attachments/assets/6e28f1a7-42e4-4de3-aca8-2370b4557580" />
-1. so should have many agents
-<img alt="image" src="https://github.com/user-attachments/assets/644af647-2bd8-46b5-b21c-930cdffd16be" />
-1. all 10 agents - 5 windows - 5 linux
-<img alt="image" src="https://github.com/user-attachments/assets/71d30a01-2292-4c34-9f85-8797bd5aecb7" />
-1. 4 key pipelines
-<img alt="image" src="https://github.com/user-attachments/assets/3b622165-ca9b-4df3-a886-4e57ad5953c5" />
-<img alt="image" src="https://github.com/user-attachments/assets/d0c934ef-617f-485c-b1d9-fd53d17d5acf" />
+<img alt="Azure DevOps run pipeline dialog with deployment parameters" src="https://github.com/user-attachments/assets/f357889a-b7ce-4f38-80be-33ae67f2f8ac" />
 
+<img alt="Pipeline parameters showing OS selection and replica counts" src="https://github.com/user-attachments/assets/5191bdc3-42e3-457d-a212-3a56d39d415f" />
 
-# Autoscaler
+### Monitor Pipeline Execution
 
-will autoscale nodes if needed:
+Watch the pipeline execution to ensure successful deployment:
 
-<img alt="image" src="https://github.com/user-attachments/assets/f34dd675-4e96-44c1-bec0-e68340178453" />
+> **Screenshot:** Pipeline execution in progress
 
+<img alt="Azure DevOps pipeline run showing stages completing" src="https://github.com/user-attachments/assets/cc2283cb-7486-43f9-a171-a130b5656ee8" />
 
-# Troubleshooting
+> **Screenshot:** Key deployment step showing Helm install
 
-<img alt="image" src="https://github.com/user-attachments/assets/f5ea0784-a89d-479b-982e-7569fe1d0a65" />
-<img alt="image" src="https://github.com/user-attachments/assets/bf9059c7-6be9-4063-8132-389105d0fe31" />
+<img alt="Pipeline task log showing Helm upgrade/install command output" src="https://github.com/user-attachments/assets/23b4fa32-6b03-4bcc-9dfc-0cef6d295e11" />
 
+### Verify Agent Pools
 
-## Rerun the idempotent pipeline
+After successful deployment, check the agent pools in Azure DevOps:
 
-<img alt="image" src="https://github.com/user-attachments/assets/f0e5db36-528b-431d-8665-5a631712fa7e" />
+1. Go to **Organization Settings** → **Agent pools**
+2. Find your newly created pools (e.g., `linux-agents-002`, `windows-agents-002`)
 
-<img alt="image" src="https://github.com/user-attachments/assets/6c8ecfdf-a559-4c50-80c7-b25589b8f05e" />
+> **Screenshot:** Agent pools showing registered agents
 
-In order to tag repo, need Contribute permission:
+<img alt="Azure DevOps Agent pools page showing Linux and Windows pools with online agents" src="https://github.com/user-attachments/assets/8948d6ef-b6fe-44f9-b9d1-0d9815a1057b" />
 
-<img alt="image" src="https://github.com/user-attachments/assets/043031ba-4153-436e-b99e-1cc47920bb6e" />
+### Triggered Validation Pipelines
 
-## Need the DIND variant images in container registry
+The deployment may trigger validation pipelines automatically:
 
-<img alt="image" src="https://github.com/user-attachments/assets/c38aa531-0a88-4e83-b046-03f45c6cb1c7" />
+> **Screenshot:** Triggered pipelines list
 
-## Windows DIND Issue
+<img alt="Azure DevOps Pipelines showing triggered validation runs" src="https://github.com/user-attachments/assets/59455313-6e16-4bcd-8486-e8524db1110b" />
+
+---
+
+## Step 8: Verify Working System
+
+Confirm your self-hosted agents are fully operational.
+
+### Successful Deployment Overview
+
+A fully working system includes:
+
+- ✅ Agent pools created in Azure DevOps
+- ✅ Agents registered and online
+- ✅ Pipelines able to queue jobs on self-hosted pools
+- ✅ KEDA autoscaling configured (optional)
+
+> **Screenshot:** Fully operational agent system
+
+<img alt="Azure DevOps dashboard showing healthy agent pools and successful pipeline runs" src="https://github.com/user-attachments/assets/0ae39bc4-71ec-45f2-a9b3-ceb19f28dba6" />
+
+<img alt="Kubernetes dashboard showing running agent pods" src="https://github.com/user-attachments/assets/acbff963-63e5-4a67-aa9a-c8353c530b8b" />
+
+### Increase Parallel Jobs (If Needed)
+
+If you see pipelines queuing, you may need to increase parallel job limits:
+
+1. Go to **Organization Settings** → **Parallel jobs**
+2. Increase the limit for self-hosted agents
+
+> **Screenshot:** Parallel jobs configuration
+
+<img alt="Azure DevOps Organization settings showing parallel jobs configuration" src="https://github.com/user-attachments/assets/46a46588-4cf5-478e-81e5-4989ca4c86e8" />
+
+<img alt="Parallel jobs limit increased to allow more concurrent builds" src="https://github.com/user-attachments/assets/6e28f1a7-42e4-4de3-aca8-2370b4557580" />
+
+### Agent Pool Capacity
+
+With proper configuration, you can run multiple agents:
+
+> **Screenshot:** Multiple agents in pool
+
+<img alt="Agent pool showing multiple agents registered and ready" src="https://github.com/user-attachments/assets/644af647-2bd8-46b5-b21c-930cdffd16be" />
+
+> **Screenshot:** Full deployment with 5 Windows and 5 Linux agents
+
+<img alt="Azure DevOps showing 10 total agents - 5 Windows and 5 Linux" src="https://github.com/user-attachments/assets/71d30a01-2292-4c34-9f85-8797bd5aecb7" />
+
+### Key Pipelines
+
+Your project should have these 4 key pipelines operational:
+
+> **Screenshot:** Key pipelines list
+
+<img alt="Azure DevOps Pipelines list showing the 4 main pipelines" src="https://github.com/user-attachments/assets/3b622165-ca9b-4df3-a886-4e57ad5953c5" />
+
+<img alt="Pipeline details showing recent runs and status" src="https://github.com/user-attachments/assets/d0c934ef-617f-485c-b1d9-fd53d17d5acf" />
+
+---
+
+## Autoscaling
+
+The solution supports two layers of autoscaling for cost efficiency:
+
+### KEDA (Pod-Level Scaling)
+
+KEDA watches Azure DevOps queue depth and scales agent pods automatically:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `minReplicas` | 1 | Minimum agent pods maintained |
+| `maxReplicas` | 20 | Maximum agent pods KEDA will scale to |
+
+### AKS Cluster Autoscaler (Node-Level Scaling)
+
+When pods need more capacity, the cluster autoscaler adds VM nodes:
+
+| Platform | Node Scale-Up Time | Pod Startup Time |
+|----------|-------------------|------------------|
+| Linux | 2-3 minutes | 10-30 seconds |
+| Windows | 3-5 minutes | 60-120 seconds |
+
+> **Screenshot:** Autoscaler in action scaling nodes
+
+<img alt="Azure portal showing AKS cluster autoscaler scaling up nodes" src="https://github.com/user-attachments/assets/f34dd675-4e96-44c1-bec0-e68340178453" />
+
+---
+
+## Troubleshooting
+
+### Common Issues and Solutions
+
+| Symptom | Possible Cause | Solution |
+|---------|---------------|----------|
+| Pod CrashLoopBackOff | Wrong PAT/URL/pool | Check logs, regenerate PAT, verify base64 encoding |
+| Agent stays offline | Network egress blocked | Ensure outbound HTTPS to dev.azure.com is allowed |
+| KEDA not scaling | Missing TriggerAuthentication | Validate CRDs, run `kubectl describe scaledobject` |
+| Windows deploy pending | No Windows nodes | Add Windows nodepool with proper tolerations |
+| DinD build fails | RuntimeClass not found | Install Sysbox runtime |
+
+### Debugging Steps
+
+> **Screenshot:** Troubleshooting with kubectl commands
+
+<img alt="Terminal showing kubectl logs and describe commands for debugging" src="https://github.com/user-attachments/assets/f5ea0784-a89d-479b-982e-7569fe1d0a65" />
+
+<img alt="Pod logs showing agent registration error messages" src="https://github.com/user-attachments/assets/bf9059c7-6be9-4063-8132-389105d0fe31" />
+
+### Rerun Idempotent Pipeline
+
+The deploy pipeline is idempotent and safe to rerun:
+
+> **Screenshot:** Rerunning the deployment pipeline
+
+<img alt="Azure DevOps pipeline rerun dialog" src="https://github.com/user-attachments/assets/f0e5db36-528b-431d-8665-5a631712fa7e" />
+
+<img alt="Pipeline run completing successfully after retry" src="https://github.com/user-attachments/assets/6c8ecfdf-a559-4c50-80c7-b25589b8f05e" />
+
+### Repository Tagging Permissions
+
+To tag the repository, ensure the build service has **Contribute** permission:
+
+> **Screenshot:** Repository permissions for tagging
+
+<img alt="Azure DevOps repository security settings showing Contribute permission" src="https://github.com/user-attachments/assets/043031ba-4153-436e-b99e-1cc47920bb6e" />
+
+### Missing DinD Variant Images
+
+Ensure DinD images exist in the container registry:
+
+> **Screenshot:** ACR showing DinD variant images
+
+<img alt="Azure Container Registry repositories showing dind image variants" src="https://github.com/user-attachments/assets/c38aa531-0a88-4e83-b046-03f45c6cb1c7" />
+
+### Windows DinD Pipe Issue
+
+If you see this error:
 
 ```text
-Starting: Docker DinD smoke test (Windows)
-==============================================================================
-Task         : PowerShell
-Description  : Run a PowerShell script on Linux, macOS, or Windows
-Version      : 2.266.0
-Author       : Microsoft Corporation
-Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/powershell
-==============================================================================
-Generating script.
-========================== Starting Command Output ===========================
-"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command ". 'C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1'"
-Windows DinD smoke test
-Note: Requires Docker Engine installed on Windows nodes (works on both AKS and AKS-HCI with containerd)
-Checking for Docker daemon access via named pipe: \\.\pipe\docker_engine
-C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1 : Docker engine pipe '\\.\pipe\docker_engine' not 
-found. This Windows DinD agent should have the host Docker pipe mounted.
-At line:1 char:1
-+ . 'C:\azp\agent\_work\_temp\63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.ps1'
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
-    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,63b2f0a0-1f7f-4848-8d57-d8faf1f866a0.p 
-   s1
-##[error]PowerShell exited with code '1'.
- 
-Finishing: Docker DinD smoke test (Windows)
+Docker engine pipe '\\.\pipe\docker_engine' not found.
+This Windows DinD agent should have the host Docker pipe mounted.
 ```
 
-Rerun "deploy self hosted" pipeline
+**Solution:** Rerun the "deploy self hosted" pipeline to ensure Docker is properly installed and the pipe is mounted:
 
-<img alt="image" src="https://github.com/user-attachments/assets/4123c848-d1d0-45cd-9d9c-89150dd6953f" />
+> **Screenshot:** Redeploying to fix Windows DinD
 
-And then revalidate
+<img alt="Pipeline run to redeploy Windows agents with Docker support" src="https://github.com/user-attachments/assets/4123c848-d1d0-45cd-9d9c-89150dd6953f" />
 
-<img alt="image" src="https://github.com/user-attachments/assets/ff6d4976-d023-487b-a3f6-38b6d6da099f" />
+After redeployment, validate the agents:
 
-with Linux wait times
+> **Screenshot:** Successful validation after fix
 
-<img alt="image" src="https://github.com/user-attachments/assets/ab2b081d-679c-4430-82d3-259eab63ce69" />
+<img alt="Validation pipeline showing successful Docker DinD test" src="https://github.com/user-attachments/assets/ff6d4976-d023-487b-a3f6-38b6d6da099f" />
 
-and windows wait times
+### Performance Tuning: Wait Times
 
-<img alt="image" src="https://github.com/user-attachments/assets/48f53892-7fbf-49e9-a3f7-f1cff0736cfd" />
+Configure wait times for agent startup in validation pipelines:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `linuxHelloWaitSeconds` | 120 | Wait time for Linux agent startup |
+| `windowsHelloWaitSeconds` | 180 | Wait time for Windows agent startup |
+
+> **Screenshot:** Linux agent wait time configuration
+
+<img alt="Pipeline parameter showing Linux wait time setting" src="https://github.com/user-attachments/assets/ab2b081d-679c-4430-82d3-259eab63ce69" />
+
+> **Screenshot:** Windows agent wait time configuration
+
+<img alt="Pipeline parameter showing Windows wait time setting" src="https://github.com/user-attachments/assets/48f53892-7fbf-49e9-a3f7-f1cff0736cfd" />
+
+---
+
+## Additional Resources
+
+- **Repository:** [github.com/cad4devops/ADO_az-devops-agents-k8s](https://github.com/cad4devops/ADO_az-devops-agents-k8s)
+- **Documentation:** See the `docs/` folder in the repository for detailed guides
+- **Issues:** [GitHub Issue Tracker](https://github.com/cad4devops/ADO_az-devops-agents-k8s/issues)
+
+### Maintainers
+
+| Name | Profile |
+|------|---------|
+| Emmanuel Knafo | [LinkedIn](https://www.linkedin.com/in/emmanuelknafo/) |
+| AJ Enns | [LinkedIn](https://www.linkedin.com/in/ajenns/) |
+
+---
+
+*Last updated: February 2026*
 
 
 
