@@ -343,6 +343,25 @@ If you didn't use the `-CreateWifServiceConnection` switch, manually create an A
 
 ---
 
+
+## Step 6.5: Run Build Docker images pipeline
+
+if you used -BuildInPipeline switch now is the time to run pipeline
+
+<img  alt="image" src="https://github.com/user-attachments/assets/bdb7a425-c056-43fa-9859-95753cd2fbf8" />
+
+accept perms as usual
+
+<img  alt="image" src="https://github.com/user-attachments/assets/6633fb66-5d04-4c8e-a3a9-9b03a19b5c45" />
+
+should take about 50 minutes
+
+<img  alt="image" src="https://github.com/user-attachments/assets/78bf6ed7-a5bd-415a-8255-45d9bc5ebbee" />
+
+
+
+
+
 ## Step 7: Deploy Agents with Helm Pipeline
 
 Run the Helm deployment pipeline to deploy agents to your Kubernetes cluster.
