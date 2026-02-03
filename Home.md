@@ -513,6 +513,13 @@ When deploying Azure DevOps self-hosted agents as Windows containers on AKS:
 
 ---
 
+## Windows Docker Installer Daemon Set
+
+We have daemon set to automatically install docker on new windows nodes
+
+<img alt="image" src="https://github.com/user-attachments/assets/7be9740a-e46d-4546-82ff-d1b4db729343" />
+
+
 ## Troubleshooting
 
 ### Common Issues and Solutions
